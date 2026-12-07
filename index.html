@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintSnap — Export CMYK Print-Ready PDF with Bleed & Crop Marks from Figma</title>
+  <meta name="description" content="Export true 300 DPI CMYK Print PDFs with 3mm/5mm/0.125in bleed, vector crop marks, TrimBox, BleedBox, registration targets, and Preflight checks directly inside Figma — 100% locally. $15 once, no subscription." />
+  <link rel="canonical" href="https://printsnap-figma.pages.dev/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <meta property="og:title" content="PrintSnap — CMYK Print PDF, Bleed & Crop Marks for Figma" />
+  <meta property="og:description" content="True /DeviceCMYK 300 DPI PDF export with vector crop marks, TrimBox/BleedBox, auto-extend bleed & Preflight audit inside Figma. $15 once forever." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://printsnap-figma.pages.dev/" />
+  <meta property="og:image" content="https://printsnap-figma.pages.dev/assets/og-cover-1200x630.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PrintSnap for Figma",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Figma Design, Figma Slides (macOS, Windows, Web)",
+    "url": "https://printsnap-figma.pages.dev/",
+    "description": "Export print-ready 300 DPI CMYK PDFs with bleed, vector crop marks, registration targets, TrimBox/BleedBox, and Preflight checks directly inside Figma.",
+    "offers": [
+      { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free Tier (Print Presets, Preflight & 300 DPI RGB PDF with Crop Marks)" },
+      { "@type": "Offer", "price": "15", "priceCurrency": "USD", "name": "Lifetime Pro License (True CMYK, Unlimited Pages, Auto-Bleed & Marks)" }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0D0914;
+      --surface: #161022;
+      --surface-2: #1E162F;
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #FAF5FF;
+      --muted: #A1A1AA;
+      --brand: #EC4899;
+      --brand-dark: #DB2777;
+      --ok: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+    a { color: inherit; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; text-decoration: none; }
+    .logo img { width: 32px; height: 32px; }
+    .nav { display: flex; align-items: center; gap: 20px; font-size: 14px; color: var(--muted); }
+    .nav a { text-decoration: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none; }
+    .btn-primary { background: var(--brand-dark); color: #fff; }
+    .btn-primary:hover { background: var(--brand); }
+    .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .hero { text-align: center; padding: 72px 0 54px; }
+    .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(236, 72, 153, 0.16); border: 1px solid rgba(236, 72, 153, 0.4); color: #F9A8D4; font-size: 13px; font-weight: 600; margin-bottom: 20px; }
+    h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; font-weight: 800; letter-spacing: -1.2px; max-width: 840px; margin: 0 auto 18px; }
+    h1 span { color: var(--brand); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 660px; margin: 0 auto 30px; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px; }
+    .trust { font-size: 13px; color: var(--muted); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 40px 0 64px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .section-title { font-size: 28px; font-weight: 800; text-align: center; margin-bottom: 10px; }
+    .section-sub { text-align: center; color: var(--muted); margin-bottom: 30px; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; font-size: 14px; margin-bottom: 64px; }
+    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-weight: 700; }
+    .hl { color: var(--brand); font-weight: 800; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; margin-bottom: 68px; }
+    .price-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+    .price-card.pro { border-color: rgba(236, 72, 153, 0.55); background: linear-gradient(180deg, rgba(236,72,153,0.12), var(--surface) 45%); }
+    .price-num { font-size: 38px; font-weight: 800; }
+    .price-num small { font-size: 14px; color: var(--muted); font-weight: 500; }
+    .ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #E4E4E7; flex: 1; }
+    footer { border-top: 1px solid var(--border); padding: 28px 0 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+    footer a { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/"><img src="/assets/favicon.svg" alt="PrintSnap logo" /><span>PrintSnap</span></a>
+      <nav class="nav">
+        <a href="#compare">Compare</a>
+        <a href="#pricing">Pricing</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="badge">True /DeviceCMYK · 300 DPI · Vector Crop Marks · 100% Local</div>
+      <h1>Export <span>CMYK Print-Ready PDFs</span> with Bleed &amp; Crop Marks Directly in Figma</h1>
+      <p class="lead">
+        Stop print shops from rejecting your Figma flyers, business cards, brochures, and posters. Generate press-ready 300 DPI CMYK PDFs with TrimBox, BleedBox, auto-extend bleed, registration targets, and Preflight checks — 100% locally.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://danialama.gumroad.com/l/jfypbj" target="_blank" rel="noopener">Get Lifetime Pro — $15 Once</a>
+        <a class="btn btn-ghost" href="#pricing">Try Free (Presets + Preflight + RGB)</a>
+      </div>
+      <div class="trust">Zero server uploads · Pure-K black text · 300% ink limit · No monthly fees</div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3>True /DeviceCMYK + Pure-K Black</h3>
+        <p>Converts Figma sRGB designs locally into press-standard 4-channel CMYK PDF streams with Pure-K black text preservation and 300% total ink limit (TAC).</p>
+      </div>
+      <div class="card">
+        <h3>Bleed, TrimBox &amp; Vector Crop Marks</h3>
+        <p>Writes real ISO /MediaBox, /BleedBox, and /TrimBox plus razor-sharp vector crop marks, registration targets, CMYK bars, and Auto-Extend Edge Bleed.</p>
+      </div>
+      <div class="card">
+        <h3>Print Presets &amp; Preflight Audit</h3>
+        <p>Create A4, A5, A3, US Letter, and Business Card frames with Trim &amp; Safe Zone guides in 1 click, and detect low-DPI photos or tiny fonts before printing.</p>
+      </div>
+    </section>
+
+    <section id="compare">
+      <h2 class="section-title">Press-Ready Output Without Monthly Print Subscriptions</h2>
+      <p class="section-sub">Compare PrintSnap's one-time $15 lifetime license against recurring print plugins.</p>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th class="hl">PrintSnap</th><th>Subscription Print Plugins</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pricing</td><td class="hl">$15 once (Lifetime)</td><td>$12/month ($48–$192 / year)</td></tr>
+          <tr><td>True /DeviceCMYK + TrimBox</td><td class="ok">100% local in Figma</td><td>Cloud servers / monthly plan</td></tr>
+          <tr><td>Auto-Extend Edge Bleed</td><td class="ok">Fixes frames designed without bleed</td><td>Manual resize required</td></tr>
+          <tr><td>Print Presets &amp; Preflight</td><td class="ok">Free forever</td><td>Weekly limits / paywalled</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="pricing">
+      <h2 class="section-title">Simple One-Time Pricing</h2>
+      <p class="section-sub">Use Print Presets, Preflight, and 300 DPI RGB PDFs with crop marks free forever. Unlock CMYK once for $15.</p>
+      <div class="pricing">
+        <div class="price-card">
+          <h3>Free Forever</h3>
+          <div class="price-num">$0 <small>/ forever</small></div>
+          <ul class="ul">
+            <li>✓ All 8 print frame presets (A4, A5, A3, Cards) with bleed guides</li>
+            <li>✓ Full Print Preflight audit (DPI, fonts, strokes, gamut)</li>
+            <li>✓ 300 DPI RGB PDF with Crop Marks &amp; TrimBox (up to 2 pages)</li>
+            <li>✓ 100% local, zero account required</li>
+          </ul>
+          <a class="btn btn-ghost" href="#compare">Install via Figma Community</a>
+        </div>
+        <div class="price-card pro">
+          <h3>Pro Lifetime</h3>
+          <div class="price-num">$15 <small>/ paid once, yours forever</small></div>
+          <ul class="ul">
+            <li>✓ <strong>True /DeviceCMYK</strong> 300 DPI Print PDF</li>
+            <li>✓ <strong>Pure-K Black Text</strong> + 300% Total Ink Limit</li>
+            <li>✓ <strong>Auto-Extend Edge Bleed</strong> (3mm / 5mm / 0.125")</li>
+            <li>✓ <strong>Unlimited pages</strong> per print PDF</li>
+            <li>✓ <strong>Registration Targets, CMYK Color Bars &amp; Info Slug</strong></li>
+            <li>✓ Instant Gumroad license key + free updates</li>
+          </ul>
+          <a class="btn btn-primary" href="https://danialama.gumroad.com/l/jfypbj" target="_blank" rel="noopener">Unlock Lifetime Pro — $15 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>© 2026 PrintSnap · Built by Daniyal Amangeldi</div>
+      <div style="display:flex; gap:16px;">
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="mailto:danialamangeldi28@gmail.com">Support</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
